@@ -1,0 +1,146 @@
+{
+  "generated": "2026-11-29T18:16:00.857Z",
+  "source": "GeoNames postal code data",
+  "license": "Creative Commons Attribution (CC BY)",
+  "attribution": "Postal code data from GeoNames (https://www.geonames.org), licensed under CC BY.",
+  "normalization": "uppercase; remove spaces and hyphens; keep as text",
+  "singleFileMax": 5000,
+  "prefixLength": 2,
+  "countries": [
+    {
+      "code": "US",
+      "name": "United States",
+      "postcodes": 41488,
+      "files": 100,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "postcodes": 11150,
+      "files": 52,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "MX",
+      "name": "Mexico",
+      "postcodes": 32448,
+      "files": 96,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "postcodes": 20418,
+      "files": 96,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "postcodes": 10815,
+      "files": 96,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "postcodes": 4736,
+      "files": 1,
+      "prefixLength": 0,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "postcodes": 197772,
+      "files": 79,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands",
+      "postcodes": 468579,
+      "files": 90,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "postcodes": 1147,
+      "files": 1,
+      "prefixLength": 0,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "postcodes": 3358,
+      "files": 1,
+      "prefixLength": 0,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "postcodes": 3170,
+      "files": 1,
+      "prefixLength": 0,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "SG",
+      "name": "Singapore",
+      "postcodes": 121135,
+      "files": 83,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "postcodes": 3266,
+      "files": 1,
+      "prefixLength": 0,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "IN",
+      "name": "India",
+      "postcodes": 19238,
+      "files": 69,
+      "prefixLength": 2,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    },
+    {
+      "code": "MA",
+      "name": "Morocco",
+      "postcodes": 1325,
+      "files": 1,
+      "prefixLength": 0,
+      "datasetDate": "2026-11-26",
+      "enabled": true
+    }
+  ]
+}

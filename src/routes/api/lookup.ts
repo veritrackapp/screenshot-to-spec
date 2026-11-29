@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { errorCode, lookupUrl, parseLookup } from "@/lib/nipost";
+import { finishCheck, getCountryRule, prepareCheck } from "@/lib/postcodes";
+import type { ChunkData, CountryCheckResult } from "@/lib/postcodes";
 
 declare const process: { env: Record<string, string | undefined> };
 
 const FREE_LIMIT = 3;
 const WINDOW_MS = 24 * 60 * 60 * 1000; // counts reset after 24 hours
 const UPSTREAM_TIMEOUT_MS = 9000;
+const DATA_TIMEOUT_MS = 5000;
 
 // Demo-grade counter: it lives in server memory and resets if the server restarts.
 // Phase 2 moves this into the database.
@@ -34,14 +37,103 @@ const unavailable = () =>
     503,
   );
 
+/** Answers that need no file lookup: unsupported country, wrong shape. */
+function earlyAnswer(result: CountryCheckResult) {
+  if (result.status === "unsupported_country") {
+    return json(
+      {
+        error: "unsupported_country",
+        message: `Postcode checks for ${result.country} are not available yet.`,
+        country: result.country,
+      },
+      400,
+    );
+  }
+  if (result.status === "invalid_format") {
+    const name = getCountryRule(result.country)?.name ?? result.country;
+    return json(
+      {
+        error: "invalid_format",
+        message: `That doesn't look like a ${name} postcode. Example: ${result.example}.`,
+        country: result.country,
+      },
+      400,
+    );
+  }
+  return json({ valid: result.status === "valid", ...result, source: "geonames" });
+}
+
 /**
- * GET /api/lookup?postcode=FC02A09DB09
+ * Checks a postcode against the bundled country files (public/data/postcodes).
+ * Nigeria does not come through here: it is checked live with NIPOST in the handler below.
+ */
+async function lookupCountry(request: Request, url: URL, country: string, raw: string) {
+  // 1. Clean up and check the shape. Bad input never uses up a free check.
+  const prepared = prepareCheck(country, raw);
+  if (prepared.kind === "done") return earlyAnswer(prepared.result);
+
+  // 2. The free-check limit (same counter as the Nigeria check)
+  const limited = process.env["DEMO_UNLIMITED"] !== "true";
+  const id = visitorId(request);
+  const current = currentUsage(id);
+  if (limited && current.count >= FREE_LIMIT) {
+    return json(
+      { error: "limit_reached", message: "Free checks used up. Sign up to continue." },
+      429,
+    );
+  }
+
+  // 3. Fetch the one small file for this postcode from our own site
+  const base = (process.env["POSTCODE_DATA_BASE"] ?? url.origin).replace(/\/+$/, "");
+  let chunk: ChunkData | null = null;
+  try {
+    const res = await fetch(`${base}${prepared.path}`, {
+      signal: AbortSignal.timeout(DATA_TIMEOUT_MS),
+    });
+    if (res.status === 404) {
+      chunk = null; // no file for this prefix: the postcode is simply not in our data
+    } else if (!res.ok) {
+      console.error("[Adrex] postcode data returned HTTP", res.status, prepared.path);
+      return unavailable();
+    } else {
+      const body: unknown = await res.json();
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        console.error("[Adrex] postcode data file has an unexpected shape:", prepared.path);
+        return unavailable();
+      }
+      chunk = body as ChunkData;
+    }
+  } catch (err) {
+    console.error("[Adrex] postcode data request failed:", err);
+    return unavailable();
+  }
+
+  // 4. Only a real answer uses up a free check.
+  if (limited) usage.set(id, { count: current.count + 1, since: current.since });
+
+  const result = finishCheck(prepared.country, prepared.postcode, chunk);
+  return json({ valid: result.status === "valid", ...result, source: "geonames" });
+}
+
+/**
+ * GET /api/lookup?postcode=FC02A09DB09                (Nigeria, live NIPOST check)
+ * GET /api/lookup?country=NG&postcode=FC02A09DB09     (same)
+ * GET /api/lookup?country=US&postcode=02134           (other countries, bundled GeoNames files)
  *
+ * Nigeria:
  * 200 { valid: true,  postcode, state, lga, locality, zone }
  * 200 { valid: false, postcode }
  * 400 { error: "invalid_format", message }
  * 429 { error: "limit_reached", message }
  * 503 { error: "service_unavailable", message }
+ *
+ * Other countries:
+ * 200 { valid: true,  status: "valid",      country, postcode, place, region, source }
+ * 200 { valid: false, status: "unverified", country, postcode, source }
+ * 400 { error: "invalid_format" | "unsupported_country", message, country }
+ * 429, 503 as above
+ * "unverified" means the postcode has the right shape but is not in our data, which can be
+ * years old. It is not the same as "invalid".
  *
  * Only the administrative place is passed on. The recent house address and building use that
  * NIPOST can return are personal data, so they never leave this route.
@@ -53,6 +145,12 @@ export const Route = createFileRoute("/api/lookup")({
         // 1. Clean up the postcode. Bad input never uses up a free check.
         const url = new URL(request.url);
         const raw = url.searchParams.get("postcode") ?? url.searchParams.get("code") ?? "";
+
+        // Any country except Nigeria is answered from the bundled files.
+        const requested = url.searchParams.get("country")?.trim().toUpperCase();
+        const country = requested ? requested : "NG";
+        if (country !== "NG") return lookupCountry(request, url, country, raw);
+
         const code = raw
           .trim()
           .toUpperCase()
