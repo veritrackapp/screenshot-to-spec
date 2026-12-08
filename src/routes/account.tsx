@@ -24,12 +24,60 @@ interface Row {
 
 // SAMPLE DATA ONLY. Replace with rows from the checks table later.
 const ROWS: Row[] = [
-  { id: "1", postcode: "FC 02 A09 DB 09", place: "Wuse II, Abuja", status: "verified", score: 88, source: "Live API", when: "2 min ago" },
-  { id: "2", postcode: "FC 05 B12 KD 03", place: "Garki, Abuja", status: "verified", score: 84, source: "Demo data", when: "9 min ago" },
-  { id: "3", postcode: "RV 03 C07 PH 11", place: "GRA Phase 2, Port Harcourt", status: "review", score: 58, source: "Demo data", when: "21 min ago" },
-  { id: "4", postcode: "KN 01 D04 SG 22", place: "Sabon Gari, Kano", status: "high_risk", score: 35, source: "Demo data", when: "1 hr ago" },
-  { id: "5", postcode: "ZZ 99 Z99 ZZ 99", place: "Not found", status: "high_risk", score: 10, source: "Live API", when: "2 hr ago" },
-  { id: "6", postcode: "OY 04 E02 BD 15", place: "Bodija, Ibadan", status: "verified", score: 95, source: "Demo data", when: "3 hr ago" },
+  {
+    id: "1",
+    postcode: "FC 02 A09 DB 09",
+    place: "Wuse II, Abuja",
+    status: "verified",
+    score: 88,
+    source: "Live API",
+    when: "2 min ago",
+  },
+  {
+    id: "2",
+    postcode: "FC 05 B12 KD 03",
+    place: "Garki, Abuja",
+    status: "verified",
+    score: 84,
+    source: "Demo data",
+    when: "9 min ago",
+  },
+  {
+    id: "3",
+    postcode: "RV 03 C07 PH 11",
+    place: "GRA Phase 2, Port Harcourt",
+    status: "review",
+    score: 58,
+    source: "Demo data",
+    when: "21 min ago",
+  },
+  {
+    id: "4",
+    postcode: "KN 01 D04 SG 22",
+    place: "Sabon Gari, Kano",
+    status: "high_risk",
+    score: 35,
+    source: "Demo data",
+    when: "1 hr ago",
+  },
+  {
+    id: "5",
+    postcode: "ZZ 99 Z99 ZZ 99",
+    place: "Not found",
+    status: "high_risk",
+    score: 10,
+    source: "Live API",
+    when: "2 hr ago",
+  },
+  {
+    id: "6",
+    postcode: "OY 04 E02 BD 15",
+    place: "Bodija, Ibadan",
+    status: "verified",
+    score: 95,
+    source: "Demo data",
+    when: "3 hr ago",
+  },
 ];
 
 const STATUS_STYLE: Record<Status, { label: string; cls: string }> = {
@@ -42,9 +90,30 @@ const ALLOWANCE = { used: 38, limit: 50 };
 
 // Illustrative pricing for the pitch. Not final.
 const PLANS = [
-  { name: "Starter", price: "₦0", period: "per month", checks: "50 checks included", note: "For trying Adrex on real orders.", current: true },
-  { name: "Growth", price: "₦20,000", period: "per month", checks: "1,000 checks included", note: "For growing stores and couriers. Extra checks ₦25 each.", current: false },
-  { name: "Enterprise", price: "Custom", period: "", checks: "Volume pricing", note: "For banks, fintechs and large logistics firms.", current: false },
+  {
+    name: "Starter",
+    price: "₦0",
+    period: "per month",
+    checks: "50 checks included",
+    note: "For trying Adrex on real orders.",
+    current: true,
+  },
+  {
+    name: "Growth",
+    price: "₦20,000",
+    period: "per month",
+    checks: "1,000 checks included",
+    note: "For growing stores and couriers. Extra checks ₦25 each.",
+    current: false,
+  },
+  {
+    name: "Enterprise",
+    price: "Custom",
+    period: "",
+    checks: "Volume pricing",
+    note: "For banks, fintechs and large logistics firms.",
+    current: false,
+  },
 ];
 
 const TOPUPS = [
@@ -74,7 +143,9 @@ const TABS: { id: Tab; label: string }[] = [
 function StatusBadge({ status, score }: { status: Status; score: number }) {
   const s = STATUS_STYLE[status];
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${s.cls}`}>
+    <span
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${s.cls}`}
+    >
       {s.label} {score}
     </span>
   );
@@ -118,7 +189,9 @@ function ChecksTable({ rows }: { rows: Row[] }) {
             <tr key={r.id}>
               <td className="px-4 py-3 font-mono text-xs tracking-wider">{r.postcode}</td>
               <td className="px-4 py-3">{r.place}</td>
-              <td className="px-4 py-3"><StatusBadge status={r.status} score={r.score} /></td>
+              <td className="px-4 py-3">
+                <StatusBadge status={r.status} score={r.score} />
+              </td>
               <td className="px-4 py-3 text-muted-foreground">{r.source}</td>
               <td className="px-4 py-3 text-muted-foreground">{r.when}</td>
             </tr>
@@ -159,7 +232,11 @@ function AccountPage() {
     setNotice("Payments are not connected yet. This screen previews the billing flow.");
 
   if (loading || !session) {
-    return <main className="mx-auto max-w-6xl px-4 py-16 text-sm text-muted-foreground">Loading your account…</main>;
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-16 text-sm text-muted-foreground">
+        Loading your account…
+      </main>
+    );
   }
 
   return (
@@ -167,7 +244,9 @@ function AccountPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-primary">Merchant portal</p>
-          <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight">Your Adrex dashboard</h1>
+          <h1 className="font-display mt-1 text-3xl font-semibold tracking-tight">
+            Your Adrex dashboard
+          </h1>
           <p className="mt-1 text-sm text-muted-foreground">Signed in as {session.email}</p>
         </div>
         <Button variant="outline" size="sm" onClick={logout}>
@@ -180,7 +259,9 @@ function AccountPage() {
       </div>
 
       {notice && (
-        <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm">{notice}</div>
+        <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+          {notice}
+        </div>
       )}
 
       <div className="mt-6 flex gap-1 overflow-x-auto border-b">
@@ -214,12 +295,16 @@ function AccountPage() {
               <CardContent className="space-y-3 p-5">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">Monthly allowance</span>
-                  <span className="text-muted-foreground">{ALLOWANCE.used} of {ALLOWANCE.limit} used</span>
+                  <span className="text-muted-foreground">
+                    {ALLOWANCE.used} of {ALLOWANCE.limit} used
+                  </span>
                 </div>
                 <Meter used={ALLOWANCE.used} limit={ALLOWANCE.limit} />
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">Refreshes on the 1st</span>
-                  <Button size="sm" onClick={() => setTab("billing")}>Top up checks</Button>
+                  <Button size="sm" onClick={() => setTab("billing")}>
+                    Top up checks
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -241,11 +326,17 @@ function AccountPage() {
               </div>
               <p className="font-mono text-sm tracking-wider">adrex_test_••••••••••••3f9a</p>
               <p className="text-sm text-muted-foreground">
-                Real keys will be issued per merchant. Keep keys on your server, never in browser code.
+                Real keys will be issued per merchant. Keep keys on your server, never in browser
+                code.
               </p>
               <div className="relative">
                 <pre className="overflow-x-auto rounded-lg bg-muted p-4 text-xs">{SNIPPET}</pre>
-                <Button size="sm" variant="outline" className="absolute right-2 top-2" onClick={copySnippet}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="absolute right-2 top-2"
+                  onClick={copySnippet}
+                >
                   {copied ? <Check /> : <Copy />}
                   {copied ? "Copied" : "Copy"}
                 </Button>
@@ -256,7 +347,9 @@ function AccountPage() {
 
         {tab === "billing" && (
           <>
-            <p className="text-sm text-muted-foreground">Illustrative pricing for the pitch. Not final.</p>
+            <p className="text-sm text-muted-foreground">
+              Illustrative pricing for the pitch. Not final.
+            </p>
 
             <Card>
               <CardContent className="space-y-3 p-5">
@@ -265,11 +358,15 @@ function AccountPage() {
                     <p className="text-sm text-muted-foreground">Current plan</p>
                     <p className="text-xl font-semibold">Starter</p>
                   </div>
-                  <span className="text-sm text-muted-foreground">Next renewal: 1st of the month</span>
+                  <span className="text-sm text-muted-foreground">
+                    Next renewal: 1st of the month
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-medium">Checks used</span>
-                  <span className="text-muted-foreground">{ALLOWANCE.used} of {ALLOWANCE.limit}</span>
+                  <span className="text-muted-foreground">
+                    {ALLOWANCE.used} of {ALLOWANCE.limit}
+                  </span>
                 </div>
                 <Meter used={ALLOWANCE.used} limit={ALLOWANCE.limit} />
               </CardContent>
@@ -281,7 +378,8 @@ function AccountPage() {
                   <CardContent className="flex h-full flex-col gap-3 p-6">
                     <p className="text-sm font-medium text-muted-foreground">{p.name}</p>
                     <p className="text-3xl font-semibold tracking-tight">
-                      {p.price} <span className="text-sm font-normal text-muted-foreground">{p.period}</span>
+                      {p.price}{" "}
+                      <span className="text-sm font-normal text-muted-foreground">{p.period}</span>
                     </p>
                     <p className="text-sm font-medium">{p.checks}</p>
                     <p className="flex-1 text-sm text-muted-foreground">{p.note}</p>
@@ -290,7 +388,11 @@ function AccountPage() {
                       disabled={p.current}
                       onClick={notConnected}
                     >
-                      {p.current ? "Current plan" : p.price === "Custom" ? "Contact us" : "Choose plan"}
+                      {p.current
+                        ? "Current plan"
+                        : p.price === "Custom"
+                          ? "Contact us"
+                          : "Choose plan"}
                     </Button>
                   </CardContent>
                 </Card>
@@ -303,7 +405,9 @@ function AccountPage() {
                 {TOPUPS.map((t) => (
                   <Card key={t.checks}>
                     <CardContent className="space-y-2 p-5">
-                      <p className="text-2xl font-semibold">{t.checks.toLocaleString("en-NG")} checks</p>
+                      <p className="text-2xl font-semibold">
+                        {t.checks.toLocaleString("en-NG")} checks
+                      </p>
                       <p className="text-sm text-muted-foreground">{t.each}</p>
                       <Button variant="outline" className="w-full" onClick={notConnected}>
                         Buy for {t.price}
@@ -323,7 +427,9 @@ function AccountPage() {
                     <p className="text-sm text-muted-foreground">None added</p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" onClick={notConnected}>Add payment method</Button>
+                <Button variant="outline" size="sm" onClick={notConnected}>
+                  Add payment method
+                </Button>
               </CardContent>
             </Card>
 

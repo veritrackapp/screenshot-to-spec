@@ -101,15 +101,12 @@ function EmergencyPage() {
         }
       />
 
-      <div
-        role="note"
-        className="mb-8 flex gap-3 rounded-xl border bg-secondary p-4 text-sm"
-      >
+      <div role="note" className="mb-8 flex gap-3 rounded-xl border bg-secondary p-4 text-sm">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
         <p>
           <strong>Roadmap feature, demo only.</strong> Nothing you do on this page reaches real
-          responders, and the hospitals, police stations and numbers shown are sample data. In a real
-          emergency, call <strong>112</strong>.
+          responders, and the hospitals, police stations and numbers shown are sample data. In a
+          real emergency, call <strong>112</strong>.
         </p>
       </div>
 
@@ -187,7 +184,9 @@ function EmergencyPage() {
               </ul>
               {SPONSOR_EMAIL && (
                 <Button asChild>
-                  <a href={`mailto:${SPONSOR_EMAIL}?subject=Adrex%20emergency%20USSD%20sponsorship`}>
+                  <a
+                    href={`mailto:${SPONSOR_EMAIL}?subject=Adrex%20emergency%20USSD%20sponsorship`}
+                  >
                     Become a sponsor <ArrowRight />
                   </a>
                 </Button>

@@ -18,11 +18,15 @@ for (const entry of manifest.countries) {
 
   const single = entry.prefixLength === 0;
   if (single !== rule.singleFile) {
-    console.log(`${entry.code}: singleFile is ${rule.singleFile} in the rule but ${single} in the data`);
+    console.log(
+      `${entry.code}: singleFile is ${rule.singleFile} in the rule but ${single} in the data`,
+    );
     problems++;
   }
   if (!single && entry.prefixLength !== PREFIX_LENGTH) {
-    console.log(`${entry.code}: prefix length ${entry.prefixLength} in the data, ${PREFIX_LENGTH} in the rule`);
+    console.log(
+      `${entry.code}: prefix length ${entry.prefixLength} in the data, ${PREFIX_LENGTH} in the rule`,
+    );
     problems++;
   }
 
