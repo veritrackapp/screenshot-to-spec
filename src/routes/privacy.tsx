@@ -3,6 +3,9 @@ import { Building2, Clock, Filter, Scale } from "lucide-react";
 import { PageHeader, PageShell } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/card";
 
+const EXTERNAL = { target: "_blank", rel: "noopener noreferrer" } as const;
+const CREDIT_LINK = "underline underline-offset-2 hover:text-foreground";
+
 const title = "Privacy — Adrex";
 const description =
   "What Adrex, operated by Justbeth International Limited, collects and keeps when you check an address, and who is responsible under the Nigeria Data Protection Act 2023.";
@@ -92,7 +95,37 @@ function PrivacyPage() {
           </Card>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">Last updated 21 November 2026.</p>
+      <section
+        aria-labelledby="data-sources"
+        className="mt-8 space-y-2 text-sm text-muted-foreground"
+      >
+        <h2 id="data-sources" className="text-base font-semibold text-foreground">
+          Data sources and credits
+        </h2>
+        <p>
+          Nigerian postcodes are checked live against the National Digital Alphanumeric Postcode
+          API, operated by NIPOST. Postcodes for other countries are checked against postal code
+          data from{" "}
+          <a href="https://www.geonames.org" {...EXTERNAL} className={CREDIT_LINK}>
+            GeoNames
+          </a>
+          , licensed under{" "}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            {...EXTERNAL}
+            className={CREDIT_LINK}
+          >
+            CC BY 4.0
+          </a>
+          . We reformatted and shortened those files so lookups are fast. The location button uses
+          data ©{" "}
+          <a href="https://www.openstreetmap.org/copyright" {...EXTERNAL} className={CREDIT_LINK}>
+            OpenStreetMap contributors
+          </a>
+          , available under the Open Database Licence.
+        </p>
+      </section>
+      <p className="mt-6 text-xs text-muted-foreground">Last updated 8 December 2026.</p>
     </PageShell>
   );
 }
