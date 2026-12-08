@@ -47,6 +47,11 @@ export function friendlyAuthError(message: string): string {
 export function safeNext(next: string | null | undefined, fallback = "/account"): string {
   if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\"))
     return fallback;
+  // Browsers drop tabs and newlines inside URLs, so "/<tab>/evil.example" would become "//evil.example".
+  for (const ch of next) {
+    const code = ch.charCodeAt(0);
+    if (code < 0x20 || code === 0x7f) return fallback;
+  }
   return next;
 }
 

@@ -25,7 +25,9 @@ export const Route = createFileRoute("/api/ussd")({
         }
 
         const parts = input === "" ? [] : input.split("*");
-        const [choice, postcode, kind] = parts;
+        const choice = parts[0];
+        const postcode = parts[1] ?? "";
+        const kind = parts[2];
 
         if (parts.length === 0) {
           return reply(

@@ -14,6 +14,8 @@ describe("safeNext", () => {
     expect(safeNext("//evil.example")).toBe("/account");
     expect(safeNext("/\\evil.example")).toBe("/account");
     expect(safeNext("javascript:alert(1)")).toBe("/account");
+    expect(safeNext("/\t/evil.example")).toBe("/account");
+    expect(safeNext("/\n/evil.example")).toBe("/account");
   });
 });
 
