@@ -81,15 +81,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Adrex — Address trust for Nigeria" },
+      { title: "Adrex — Address checks for Nigeria and Beyond" },
       {
         name: "description",
-        content: "Validate, score and report Nigerian addresses on the national postcode layer.",
+        content:
+          "Check an address before you ship. Adrex scores postcodes in Nigeria and a growing list of countries to cut failed deliveries and fake addresses.",
       },
-      { property: "og:title", content: "Adrex — Address trust for Nigeria" },
+      { property: "og:title", content: "Adrex — Address checks for Nigeria and Beyond" },
       {
         property: "og:description",
-        content: "Validate, score and report Nigerian addresses on the national postcode layer.",
+        content:
+          "Check an address before you ship. Adrex scores postcodes in Nigeria and a growing list of countries to cut failed deliveries and fake addresses.",
       },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Adrex by Justbeth International Limited" },

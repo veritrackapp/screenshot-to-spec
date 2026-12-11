@@ -2,7 +2,7 @@ import { Check, MapPin } from "lucide-react";
 import { StatusBadge } from "@/components/trust/StatusBadge";
 
 const reasons = [
-  { label: "Postcode exists in the national registry", ok: true },
+  { label: "Postcode exists in the official postcode data", ok: true },
   { label: "State matches postcode (FCT)", ok: true },
   { label: "Area matches stated city", ok: true },
   { label: "Street address includes a house number", ok: true },

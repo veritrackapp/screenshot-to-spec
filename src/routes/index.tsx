@@ -4,9 +4,9 @@ import { Hero } from "@/components/landing/Hero";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { ProblemSection } from "@/components/landing/ProblemSection";
 
-const title = "Adrex — One trusted address layer for Nigeria";
+const title = "Adrex — One trusted address layer for Nigeria and beyond";
 const description =
-  "Validate and score Nigerian addresses with the national postcode to cut failed deliveries, fake KYC addresses and slow emergency response.";
+  "Check an address before you ship. Adrex scores postcodes in Nigeria and a growing list of countries to cut failed deliveries and fake addresses.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
