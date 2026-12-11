@@ -5,18 +5,37 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { LocateButton } from "@/components/LocateButton";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { COUNTRY_RULES, cleanPostcode, getCountryRule, isValidShape } from "@/lib/postcodes";
 import { isValidPostcodeFormat } from "@/services/postcodeService";
 import type { AddressInput } from "@/services/types";
 import type { SamplePostcode } from "@/services/mockData";
 import { SamplePicker } from "./SamplePicker";
 
 export interface CheckoutValues extends AddressInput {
+  /** Two-letter country code. "NG" checks NIPOST live; the others use the bundled postcode data. */
+  country: string;
   fullName: string;
   phone: string;
   postcode: string;
 }
 
+/** Nigeria first (the default), then the other countries A to Z. */
+const COUNTRY_OPTIONS = [
+  { code: "NG", name: "Nigeria" },
+  ...Object.values(COUNTRY_RULES)
+    .map((r) => ({ code: r.code, name: r.name }))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+];
+
 const EMPTY: CheckoutValues = {
+  country: "NG",
   fullName: "",
   phone: "",
   street: "",
@@ -37,6 +56,15 @@ export function CheckoutForm({
   const [postcodeError, setPostcodeError] = useState<string | null>(null);
   const [picked, setPicked] = useState<string>();
 
+  const isNigeria = values.country === "NG";
+  const rule = getCountryRule(values.country);
+
+  const changeCountry = (code: string) => {
+    setValues((v) => ({ ...v, country: code, postcode: "" }));
+    setPostcodeError(null);
+    setPicked(undefined);
+  };
+
   const set = (key: keyof CheckoutValues) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
     if (key === "postcode") setPostcodeError(null);
@@ -46,6 +74,7 @@ export function CheckoutForm({
     setPicked(s.postcode);
     setPostcodeError(null);
     setValues({
+      country: "NG",
       fullName: "Adaeze Okafor",
       phone: "0803 555 0142",
       postcode: s.postcode,
@@ -56,8 +85,16 @@ export function CheckoutForm({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!values.postcode.trim()) return setPostcodeError("Enter a postcode.");
-    if (!isValidPostcodeFormat(values.postcode)) {
-      return setPostcodeError("Use the 11-character NIPOST format, e.g. FC 02 A09 DB 09.");
+    if (isNigeria) {
+      if (!isValidPostcodeFormat(values.postcode)) {
+        return setPostcodeError("Use the 11-character NIPOST format, e.g. FC 02 A09 DB 09.");
+      }
+    } else if (!rule || !isValidShape(rule.code, cleanPostcode(rule.code, values.postcode))) {
+      return setPostcodeError(
+        rule
+          ? `Use the ${rule.name} format, e.g. ${rule.example}.`
+          : "We don't check postcodes for that country yet.",
+      );
     }
     onSubmit(values);
   };
@@ -65,7 +102,7 @@ export function CheckoutForm({
   return (
     <Card>
       <CardContent className="space-y-6 p-6 sm:p-8">
-        <SamplePicker selected={picked} onPick={pick} />
+        {isNigeria && <SamplePicker selected={picked} onPick={pick} />}
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -89,18 +126,35 @@ export function CheckoutForm({
             </Field>
           </div>
 
+          <Field id="country" label="Country">
+            <Select value={values.country} onValueChange={changeCountry}>
+              <SelectTrigger id="country">
+                <SelectValue placeholder="Choose a country" />
+              </SelectTrigger>
+              <SelectContent>
+                {COUNTRY_OPTIONS.map((o) => (
+                  <SelectItem key={o.code} value={o.code}>
+                    {o.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+
           <Field id="postcode" label="Postcode" error={postcodeError}>
             <Input
               id="postcode"
               value={values.postcode}
               onChange={set("postcode")}
-              placeholder="FC 02 A09 DB 09"
+              placeholder={isNigeria ? "FC 02 A09 DB 09" : (rule?.example ?? "")}
               className="font-mono uppercase tracking-wider"
               aria-invalid={!!postcodeError}
               aria-describedby={postcodeError ? "postcode-error" : undefined}
               maxLength={15}
             />
-            <LocateButton onFound={(place) => setValues((v) => ({ ...v, ...place }))} />
+            {isNigeria && (
+              <LocateButton onFound={(place) => setValues((v) => ({ ...v, ...place }))} />
+            )}
           </Field>
 
           <Field id="street" label="Street address">
@@ -113,7 +167,7 @@ export function CheckoutForm({
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field id="area" label="Area / estate">
+            <Field id="area" label={isNigeria ? "Area / estate" : "Area / district (optional)"}>
               <Input id="area" value={values.area} onChange={set("area")} />
             </Field>
             <Field id="city" label="City">
@@ -124,7 +178,7 @@ export function CheckoutForm({
                 autoComplete="address-level2"
               />
             </Field>
-            <Field id="state" label="State">
+            <Field id="state" label={isNigeria ? "State" : "State / region"}>
               <Input
                 id="state"
                 value={values.state}

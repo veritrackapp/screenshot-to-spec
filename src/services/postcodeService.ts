@@ -6,6 +6,8 @@
  * live service can't answer, the check fails with an error: we never guess.
  * The only non-live result is a clearly labelled sample postcode (see ResultSource).
  */
+import { formatCountryPostcode, isComparable, looseMatch, normalizeText } from "@/lib/countryMatch";
+import { cleanPostcode, getCountryRule, isValidShape } from "@/lib/postcodes";
 import {
   AREA_FAILURE_RATES,
   AVG_FAILED_DELIVERY_COST_NGN,
@@ -229,14 +231,148 @@ async function fetchRecord(postcode: string): Promise<LookupOutcome> {
   };
 }
 
+/**
+ * Scores an address against postcode data for a country other than Nigeria.
+ * Level 1 and 2 only: the postcode exists, and the city and region agree with it.
+ * Street-level verification is not part of this.
+ *
+ * Only comparisons we can make fairly count. A blank city, or a region written as an
+ * abbreviation ("CA"), is skipped, so a good address is not marked down for it.
+ */
+export function scoreCountryAddress(
+  country: string,
+  postcode: string,
+  address: AddressInput,
+  found?: { place: string; region: string },
+): ValidationResult {
+  const rule = getCountryRule(country);
+  const countryName = rule?.name ?? country;
+  const reasons: ValidationReason[] = [];
+  let earned = 0;
+  let possible = 40;
+
+  if (found) {
+    earned += 40;
+    reasons.push({ label: `Postcode exists in the ${countryName} postcode data`, outcome: "pass" });
+
+    if (found.region && isComparable(address.state)) {
+      possible += 20;
+      if (looseMatch(address.state, found.region)) {
+        earned += 20;
+        reasons.push({
+          label: `State or region matches postcode (${found.region})`,
+          outcome: "pass",
+        });
+      } else {
+        reasons.push({
+          label: `State or region doesn't match postcode (expected ${found.region})`,
+          outcome: "fail",
+        });
+      }
+    }
+
+    if (normalizeText(address.city)) {
+      possible += 25;
+      if ([found.place, found.region].some((name) => looseMatch(address.city, name))) {
+        earned += 25;
+        reasons.push({ label: "Place matches stated city", outcome: "pass" });
+      } else {
+        reasons.push({
+          label: `Postcode belongs to ${found.place}, not ${address.city}`,
+          outcome: "warn",
+        });
+      }
+    }
+  } else {
+    reasons.push({
+      label: `Postcode not found in the ${countryName} postcode data (it may be out of date)`,
+      outcome: "warn",
+    });
+    reasons.push({ label: "Couldn't confirm city or state", outcome: "warn" });
+  }
+
+  possible += 15;
+  if (/\d/.test(address.street)) {
+    earned += 15;
+    reasons.push({ label: "Street address includes a house number", outcome: "pass" });
+  } else {
+    reasons.push({ label: "Street address has no house number", outcome: "warn" });
+  }
+
+  const score = Math.max(0, Math.min(100, Math.round((earned / possible) * 100)));
+
+  return {
+    postcode: formatCountryPostcode(country, postcode),
+    status: statusForScore(score),
+    score,
+    reasons,
+    matched: found ? { area: found.place, city: found.place, state: found.region } : undefined,
+    source: "dataset",
+    checkedAt: new Date().toISOString(),
+    country: rule?.code ?? country,
+    countryName,
+  };
+}
+
+/**
+ * Asks /api/lookup about a postcode in another country. Returns the place and region, or
+ * undefined when the postcode isn't in our data. Throws if the service can't answer.
+ */
+async function fetchCountryRecord(
+  country: string,
+  postcode: string,
+): Promise<{ place: string; region: string } | undefined> {
+  let res: Response;
+  try {
+    res = await fetch(
+      `/api/lookup?postcode=${encodeURIComponent(postcode)}&country=${encodeURIComponent(country)}`,
+    );
+  } catch {
+    throw new PostcodeServiceError(SERVICE_DOWN_MESSAGE);
+  }
+  if (res.status === 429) {
+    throw new PostcodeServiceError(
+      "You've used your 3 free checks today. Sign up to keep checking addresses.",
+    );
+  }
+  if (res.status === 400) {
+    throw new PostcodeServiceError("That postcode isn't in a valid format for this country.");
+  }
+  if (!res.ok) throw new PostcodeServiceError(SERVICE_DOWN_MESSAGE);
+
+  const data = await res.json().catch(() => null);
+  if (data && data.status === "valid" && typeof data.place === "string") {
+    return { place: data.place, region: typeof data.region === "string" ? data.region : "" };
+  }
+  if (data && data.status === "unverified") return undefined;
+  throw new PostcodeServiceError(SERVICE_DOWN_MESSAGE);
+}
+
 export async function validateAddress(
   postcode: string,
   address: AddressInput,
-  options: { simulateOutage?: boolean } = {},
+  options: { simulateOutage?: boolean; country?: string } = {},
 ): Promise<ValidationResult> {
   if (options.simulateOutage) {
     throw new PostcodeServiceError("The postcode service didn't respond. Please try again.");
   }
+
+  const country = (options.country ?? "NG").trim().toUpperCase();
+  if (country !== "NG") {
+    const rule = getCountryRule(country);
+    if (!rule) {
+      throw new PostcodeServiceError("We don't check postcodes for that country yet.");
+    }
+    const cleaned = cleanPostcode(rule.code, postcode);
+    if (!isValidShape(rule.code, cleaned)) {
+      throw new PostcodeServiceError(
+        `That postcode isn't in a valid format for ${rule.name} (e.g. ${rule.example}).`,
+      );
+    }
+    const found = await fetchCountryRecord(rule.code, cleaned);
+    return scoreCountryAddress(rule.code, cleaned, address, found);
+  }
+
   if (!isValidPostcodeFormat(postcode)) {
     throw new PostcodeServiceError("That postcode isn't in a valid format (e.g. FC 02 A09 DB 09).");
   }

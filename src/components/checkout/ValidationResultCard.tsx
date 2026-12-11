@@ -24,6 +24,12 @@ const verdict = {
   high_risk: "Don't ship yet. Ask the customer for a verified postcode.",
 } as const;
 
+const datasetVerdict = {
+  verified: "Looks good. The postcode exists and matches the city and region.",
+  review: "Hold for a quick check — confirm the city or region with the customer.",
+  high_risk: "Don't ship yet. The postcode wasn't found or doesn't match the address.",
+} as const;
+
 function ReasonIcon({ outcome }: { outcome: ValidationReason["outcome"] }) {
   const map = {
     pass: { Icon: Check, cls: "bg-success-soft text-success" },
@@ -59,7 +65,7 @@ export function ResultLoading() {
       <CardContent className="space-y-5 p-6">
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Loader2 className="size-4 animate-spin text-primary" aria-hidden />
-          Checking with the national postcode registry…
+          Checking the postcode…
         </p>
         <Skeleton className="h-8 w-40" />
         <Skeleton className="h-2 w-full" />
@@ -105,7 +111,15 @@ export function ValidationResultCard({ result }: { result: ValidationResult }) {
             {result.matched && (
               <p className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                 <MapPin className="size-3.5" aria-hidden />
-                {result.matched.area}, {result.matched.city}, {result.matched.state}
+                {[result.matched.area, result.matched.city, result.matched.state]
+                  .filter((part, i, all) => part && all.indexOf(part) === i)
+                  .join(", ")}
+              </p>
+            )}
+            {result.source === "dataset" && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Checked against {result.countryName} postcode data. This confirms the postcode, city
+                and region, not the street, and very new postcodes may be missing.
               </p>
             )}
             {result.source === "sample" && (
@@ -145,7 +159,9 @@ export function ValidationResultCard({ result }: { result: ValidationResult }) {
           <p className="mt-3 text-sm font-medium">
             {result.source === "sample"
               ? "Sample result for demonstration only."
-              : verdict[result.status]}
+              : result.source === "dataset"
+                ? datasetVerdict[result.status]
+                : verdict[result.status]}
           </p>
         </div>
 

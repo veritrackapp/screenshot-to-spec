@@ -1,6 +1,6 @@
 # Adrex
 
-Address verification for Nigerian checkouts, built on the NIPOST digital postcode API. Live at https://adrex-ng.vercel.app
+Address verification at checkout. Nigerian postcodes are checked live against the NIPOST digital postcode API; postcodes for 15 other countries are checked against bundled GeoNames data (format and existence only, not street level). Live at https://adrex-ng.vercel.app
 
 Copy `.env.example` to `.env.local` and fill in the values to run it locally.
 
