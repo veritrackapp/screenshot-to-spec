@@ -13,11 +13,12 @@ export function Hero() {
             For merchants, banks and first responders
           </p>
           <h1 className="text-4xl font-semibold leading-[1.05] sm:text-5xl lg:text-6xl">
-            One trusted address layer for Nigeria
+            One trusted address layer for Nigeria and beyond
           </h1>
           <p className="max-w-xl text-lg text-primary-foreground/75">
-            Adrex turns the national postcode into a confidence score you can act on — at checkout,
-            during KYC, and when someone dials for help.
+            Adrex checks a postcode against official and public postcode data and turns it into a
+            confidence score you can act on — at checkout, during KYC, and when someone dials for
+            help.
           </p>
           <div className="flex flex-wrap gap-3">
             <Button asChild variant="inverse" size="lg">

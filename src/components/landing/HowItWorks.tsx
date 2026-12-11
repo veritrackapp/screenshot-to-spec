@@ -5,7 +5,7 @@ const steps = [
   {
     Icon: ScanSearch,
     title: "Validate",
-    body: "Match the postcode against the national registry and the address the customer typed.",
+    body: "Match the postcode against official postcode data and the address the customer typed.",
   },
   {
     Icon: Gauge,
