@@ -1,7 +1,10 @@
 export type VerificationStatus = "verified" | "review" | "high_risk";
 
-/** "live" = answered by the NIPOST registry. "sample" = built-in demo postcode, clearly labelled in the UI. */
-export type ResultSource = "live" | "sample";
+/**
+ * "live" = answered by the NIPOST registry. "dataset" = found (or not) in the bundled postcode
+ * data for another country. "sample" = built-in demo postcode, clearly labelled in the UI.
+ */
+export type ResultSource = "live" | "dataset" | "sample";
 
 export interface PostcodeRecord {
   postcode: string;
@@ -37,6 +40,9 @@ export interface ValidationResult {
   matched?: Pick<PostcodeRecord, "area" | "city" | "state"> | undefined;
   source: ResultSource;
   checkedAt: string;
+  /** Two-letter country code. Left out for Nigeria results. */
+  country?: string;
+  countryName?: string;
 }
 
 export interface DashboardKpis {

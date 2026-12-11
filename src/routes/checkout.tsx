@@ -14,7 +14,7 @@ import { validateAddress } from "@/services/postcodeService";
 
 const title = "Verify an address — Adrex";
 const description =
-  "Enter a Nigerian postcode and delivery address and get a Verified, Needs review or High risk score with reasons.";
+  "Choose a country, enter the postcode and delivery address, and get a Verified, Needs review or High risk score with reasons.";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -34,7 +34,8 @@ function CheckoutPage() {
   const lastValues = useRef<CheckoutValues | null>(null);
 
   const mutation = useMutation({
-    mutationFn: (values: CheckoutValues) => validateAddress(values.postcode, values),
+    mutationFn: (values: CheckoutValues) =>
+      validateAddress(values.postcode, values, { country: values.country }),
   });
 
   const run = (values: CheckoutValues) => {
@@ -47,7 +48,7 @@ function CheckoutPage() {
       <PageHeader
         eyebrow="Address check"
         title="Check the address before you ship"
-        description="Enter the delivery address and postcode. Adrex checks the postcode against the national registry and scores the address."
+        description="Choose the country, then enter the delivery address and postcode. Adrex checks the postcode against Nigeria's national registry or public postcode data for other countries, and scores the address."
       />
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
